@@ -4,10 +4,15 @@
 teams: upload handbooks, runbooks, API docs and policies, then ask questions and get streamed
 answers grounded in those documents, with clickable citations that open the exact source passage.
 
+[![Live demo](https://img.shields.io/badge/live_demo-open_in_browser-4f46e5)](https://neerajsharma94.github.io/ai-knowledge-assistant/)
 [![CI](https://github.com/neerajSharma94/ai-knowledge-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/neerajSharma94/ai-knowledge-assistant/actions/workflows/ci.yml)
+[![Pages](https://github.com/neerajSharma94/ai-knowledge-assistant/actions/workflows/pages.yml/badge.svg)](https://github.com/neerajSharma94/ai-knowledge-assistant/actions/workflows/pages.yml)
 ![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB)
 ![React 19](https://img.shields.io/badge/react-19-149ECA)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+**[Live demo →](https://neerajsharma94.github.io/ai-knowledge-assistant/)** No sign-up, no API key,
+no backend: it runs entirely in your browser (see [what the demo simulates](#what-the-demo-simulates)).
 
 ![Footnote chat with citations](docs/screenshots/chat.png)
 
@@ -34,6 +39,36 @@ answers grounded in those documents, with clickable citations that open the exac
 
 Screenshots are from demo mode (no API key), so answers come from the extractive mock rather than
 Claude. They are regenerated with `SCREENSHOTS=1 npx playwright test screenshots`.
+
+## What the demo simulates
+
+The [live demo](https://neerajsharma94.github.io/ai-knowledge-assistant/) is a static build of the
+same React app (`npm run build:demo`, `VITE_DEMO=1`) with the API replaced by an in-browser
+stand-in (`web/src/demo`). The production build and the full stack are unchanged.
+
+**Real (exported from the running backend by `web/scripts/export-demo-fixtures.mjs`)**
+- The Kestrel Works corpus as ingested by the production pipeline: document text, all 76 chunks,
+  heading breadcrumbs and character offsets, so citations highlight the exact passage.
+- The answers to the 13 sample questions shown as chips, plus `/help` and one follow-up, recorded as
+  the raw Server-Sent Event stream: hybrid retrieval with vector, full-text, RRF and cross-encoder
+  rerank scores, tool steps, text deltas, citations and suggestions. They replay token by token
+  with their original timing. The five seeded conversations come from the same backend.
+- These were generated in demo mode, without an API key, so the answer text comes from the
+  backend's deterministic extractive mock (badge: "Demo mock"), not from Claude. Retrieval,
+  reranking, the grounding gate, citation mapping and the tool loop are the real code.
+
+**Simulated in the browser**
+- Any other question: BM25 over the stored chunks, a term-coverage gate and an extractive answer
+  built from the top passages. It is labeled "Demo mode extractive answer" with an
+  "Extractive (in-browser)" badge. There are no embeddings, no reranker and no language model.
+- Uploads: Markdown, HTML and TXT are extracted and chunked in the browser with a TypeScript port
+  of the backend chunker (a unit test checks it produces identical chunks to the Python
+  pipeline), then become searchable. PDF, DOCX and URL import need the backend and are disabled.
+- Sign-in is automatic; conversations, uploads, feedback, members and settings live in
+  IndexedDB/localStorage for this browser only (share links work only in the same browser).
+  "Reset demo data" in the banner or the account menu restores the starting state.
+- The usage page is computed from the conversations in your browser. Costs are $0 because no
+  model is billed.
 
 ## Features
 
@@ -272,6 +307,7 @@ How to read this:
 | Backend unit | extraction for all formats, chunking invariants, RRF, pricing, JWT, SSRF guard, mock LLM, Claude adapter against a mocked SDK client (request shape, streaming events, citations, refusals, fallback usage) | `cd backend && uv run pytest tests/unit` |
 | Backend integration | real Postgres + pgvector via Alembic migrations: auth and token rotation, roles and isolation, ingestion, dedupe, retries, re-ingest, URLs, hybrid search and filters, SSE answers with citations mapped to stored text, follow-up rewriting, tool loop, slash commands, regeneration, sharing, feedback, usage | `cd backend && uv run pytest tests/integration` |
 | Frontend | components and hooks with Vitest, Testing Library and MSW | `cd web && npm test` |
+| Demo smoke | Playwright against `vite preview` of the static demo under its Pages base path: replayed and in-browser answers, citations, upload, deep-link reload, share, reset, phone layout | `cd web && npm run e2e:demo` |
 | End-to-end | Playwright against the real API, worker and embeddings (mock LLM): log in → upload → ask → streamed answer with citation → open the highlighted source → share → read the public page; plus a phone-layout check | `cd web && npx playwright test` |
 
 Current counts: **73 backend tests** (38 unit, 35 integration), **24 frontend tests**, and
@@ -279,7 +315,9 @@ Current counts: **73 backend tests** (38 unit, 35 integration), **24 frontend te
 mode.
 
 CI runs ruff, mypy (strict), the Alembic drift check, all test suites, the production build,
-the end-to-end suite and both Docker image builds on every push.
+the end-to-end suite, the static demo smoke test and both Docker image builds on every push.
+`pages.yml` builds the demo, smoke-tests it, checks the bundle for keys and deploys it to GitHub
+Pages.
 
 ## Project layout
 
@@ -295,7 +333,9 @@ backend/
   tests/              unit + integration
 web/
   src/                React app (routes, features, components, API client, SSE parser)
+  src/demo/           in-browser API for the static demo (fixtures, BM25, chunker port)
   e2e/                Playwright specs
+  e2e-demo/           Playwright smoke tests for the static demo
 ```
 
 ## License
