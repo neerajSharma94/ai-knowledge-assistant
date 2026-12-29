@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -15,10 +16,27 @@ from app.services.queue import close_pool
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    configure_logging(get_settings().log_level)
+    settings = get_settings()
+    configure_logging(settings.log_level)
+    warmup: asyncio.Task[None] | None = None
+    if settings.embedding_backend == "fastembed" and settings.environment != "test":
+        # Load the ONNX models in the background so the first question isn't slow; the API
+        # is healthy (and can serve everything else) while they load.
+        warmup = asyncio.create_task(asyncio.to_thread(_warm_models))
     yield
+    if warmup is not None and not warmup.done():
+        warmup.cancel()
     await close_pool()
     await dispose_engine()
+
+
+def _warm_models() -> None:
+    from app.services.embeddings import get_embedder, get_reranker
+
+    get_embedder().embed_query("warm up")
+    reranker = get_reranker()
+    if reranker is not None:
+        reranker.score("warm up", ["warm up"])
 
 
 def create_app() -> FastAPI:

@@ -1,0 +1,93 @@
+name: aka-footnote
+
+x-backend: &backend
+  build:
+    context: ./backend
+  env_file:
+    - path: .env
+      required: false
+  environment: &backend-env
+    DATABASE_URL: postgresql+asyncpg://footnote:footnote@db:5432/footnote
+    REDIS_URL: redis://redis:6379/0
+    UPLOAD_DIR: /data/uploads
+    EMBEDDING_CACHE_DIR: /models
+    CORS_ORIGINS: '["http://localhost:3500"]'
+    PUBLIC_BASE_URL: http://localhost:3500
+  volumes:
+    - uploads:/data/uploads
+    - models:/models
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: aka-db
+    environment:
+      POSTGRES_USER: footnote
+      POSTGRES_PASSWORD: footnote
+      POSTGRES_DB: footnote
+    ports:
+      - "5437:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U footnote -d footnote"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+
+  redis:
+    image: redis:8-alpine
+    container_name: aka-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb"]
+    ports:
+      - "6383:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+
+  api:
+    <<: *backend
+    container_name: aka-api
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8500 --proxy-headers"]
+    ports:
+      - "8500:8500"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8500/api/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 1g
+
+  worker:
+    <<: *backend
+    container_name: aka-worker
+    command: ["arq", "app.worker.WorkerSettings"]
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 1g
+
+  web:
+    build:
+      context: ./web
+    container_name: aka-web
+    ports:
+      - "3500:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 128m
+
+volumes:
+  pgdata:
+  uploads:
+  models:

@@ -1,0 +1,12 @@
+.venv
+.models-cache
+.mypy_cache
+.ruff_cache
+.pytest_cache
+**/__pycache__
+data
+tests
+eval
+seed/sources
+seed/build_corpus.py
+.env
