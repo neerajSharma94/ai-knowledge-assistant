@@ -1,0 +1,56 @@
+name: Deploy demo to GitHub Pages
+
+# Builds the static, backend-free demo (VITE_DEMO=1, see web/src/demo) and publishes it to
+# https://neerajsharma94.github.io/ai-knowledge-assistant/. The production build is unaffected.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+      # Builds dist-demo with base /ai-knowledge-assistant/ and smoke-tests it under vite preview.
+      - run: npm run e2e:demo
+      - name: No secrets or keys in the bundle
+        run: |
+          if grep -rEn "sk-ant|ghp_[A-Za-z0-9]{20}|github_pat_|AKIA[0-9A-Z]{16}|xox[abpr]-|PRIVATE KEY|JWT_SECRET" dist-demo; then
+            echo "::error::Possible secret in the demo bundle"; exit 1
+          fi
+      # GitHub Pages serves 404.html for unknown paths, which lets the SPA handle deep links.
+      - run: cp dist-demo/index.html dist-demo/404.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist-demo
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
