@@ -34,6 +34,7 @@ from app.db.models import (
 from app.db.session import get_sessionmaker
 from app.services.llm import get_llm
 from app.services.llm.base import BlockStop, CitationDelta, TextDelta, TurnResult, Usage
+from app.services.llm.mock_llm import MOCK_MODEL
 from app.services.llm.pricing import estimate_cost
 from app.services.rag.retrieval import (
     Passage,
@@ -173,6 +174,8 @@ async def _record_usage(
     is_mock: bool,
 ) -> Decimal:
     cost = Decimal(0) if is_mock else estimate_cost(model, usage)
+    if is_mock:
+        model = MOCK_MODEL
     session.add(
         UsageEvent(
             workspace_id=req.workspace_id,

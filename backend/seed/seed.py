@@ -55,16 +55,20 @@ USERS = (
 COLLECTIONS: dict[str, tuple[str, str, list[str]]] = {
     "People & Policies": (
         "violet",
-        "Handbook, travel and expense rules, onboarding",
-        ["employee-handbook.md", "travel-and-expense-policy.docx", "engineering-onboarding.docx"],
+        "Handbook and travel and expense rules",
+        ["employee-handbook.md", "travel-and-expense-policy.docx"],
     ),
     "Engineering": (
         "amber",
-        "On-call, incident response and security",
-        ["oncall-and-incident-response.md", "information-security-policy.pdf"],
+        "Onboarding, on-call, incident response and security",
+        [
+            "engineering-onboarding.docx",
+            "oncall-and-incident-response.md",
+            "information-security-policy.pdf",
+        ],
     ),
     "Product": (
-        "teal",
+        "emerald",
         "Relay API, plans, data retention and release notes",
         [
             "relay-api-guide.html",

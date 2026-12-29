@@ -3,9 +3,9 @@ Measured 2026-12-29 on 50 labeled questions (44 answerable incl. 3 multi-part, 6
 | Retrieval mode | Recall@1 | Recall@3 | Recall@5 | Recall@10 | MRR@10 | Multi-part coverage@5 | p50 latency |
 |---|---|---|---|---|---|---|---|
 | Full-text only (Postgres FTS) | 0.80 | 0.88 | 0.90 | 0.98 | 0.849 | 0.83 | 4 ms |
-| Vector only (pgvector, bge-small) | 0.85 | 0.95 | 0.98 | 0.98 | 0.899 | 0.83 | 11 ms |
-| Hybrid (RRF) | 0.83 | 0.93 | 0.98 | 0.98 | 0.885 | 1.00 | 15 ms |
-| Hybrid (RRF) + cross-encoder rerank | 0.95 | 1.00 | 1.00 | 1.00 | 0.976 | 1.00 | 186 ms |
+| Vector only (pgvector, bge-small) | 0.85 | 0.95 | 0.98 | 0.98 | 0.899 | 0.83 | 12 ms |
+| Hybrid (RRF) | 0.83 | 0.93 | 0.98 | 0.98 | 0.885 | 1.00 | 14 ms |
+| Hybrid (RRF) + cross-encoder rerank | 0.95 | 1.00 | 1.00 | 1.00 | 0.976 | 1.00 | 183 ms |
 
 | Answer check | Result |
 |---|---|

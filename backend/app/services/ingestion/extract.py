@@ -94,7 +94,13 @@ def assemble(title: str, blocks: list[Block], page_count: int | None = None) -> 
     pos = 0
     kept: list[Block] = []
     for block in blocks:
-        body = block.text if block.kind == "code" else _clean(block.text)
+        if block.kind == "code":
+            body = block.text
+        elif block.kind in ("paragraph", "heading"):
+            # Line breaks inside a paragraph are soft wraps (HTML source, Markdown, PDF lines).
+            body = " ".join(block.text.split())
+        else:
+            body = _clean(block.text)
         if not body:
             continue
         rendered = (
