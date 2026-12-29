@@ -1,0 +1,21 @@
+{
+  "chips": [
+    "How many vacation days do new employees get?",
+    "Compare the parental leave policy and the sabbatical policy",
+    "What happens if I exceed the API rate limit?",
+    "How do I rotate an API key without downtime?",
+    "What counts as a SEV1 incident?",
+    "What is the nightly hotel limit in London?",
+    "How many times are failed webhook deliveries retried?",
+    "Can I paste customer payloads into an AI assistant?",
+    "How long is event data retained on the Growth plan?",
+    "What is the home office stipend?",
+    "When does API version 1 stop working?",
+    "Can I bring my dog to the office?",
+    "/search webhook signatures"
+  ],
+  "followups": [
+    ["What happens if I exceed the API rate limit?", "and on the Scale plan?"]
+  ],
+  "extra": ["/help"]
+}
