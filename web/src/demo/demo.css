@@ -1,0 +1,112 @@
+/* Demo-only styles (banner and layout offset). Loaded only by the VITE_DEMO build. */
+
+.demo-banner {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 6px 12px 6px 16px;
+  background: #18181b;
+  color: #d4d4d8;
+  border-bottom: 1px solid #27272a;
+  font: 500 12.5px/1.4 "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.demo-banner__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #fbbf24;
+}
+.demo-banner__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.demo-banner__text strong {
+  color: #fafafa;
+  font-weight: 600;
+}
+.demo-banner__actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+.demo-banner__link {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #a5b4fc;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.demo-banner__link:hover,
+.demo-banner__link:focus-visible {
+  background: #27272a;
+  color: #c7d2fe;
+}
+.demo-banner__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #a1a1aa;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.demo-banner__close:hover,
+.demo-banner__close:focus-visible {
+  background: #27272a;
+  color: #fafafa;
+}
+.demo-banner a:focus-visible,
+.demo-banner button:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 1px;
+}
+
+@media (max-width: 720px) {
+  .demo-banner {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding: 6px 8px 6px 12px;
+    font-size: 12px;
+  }
+  .demo-banner__icon {
+    display: none;
+  }
+  .demo-banner__text {
+    flex-basis: calc(100% - 32px);
+  }
+  .demo-banner__actions {
+    width: 100%;
+    margin-left: -8px;
+  }
+  .demo-banner__close {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+  }
+}
+
+/* Make room for the banner: the app shell is sized to the viewport (h-dvh / min-h-dvh). */
+html.demo-banner-open body {
+  padding-top: var(--demo-banner-h, 34px);
+}
+html.demo-banner-open .h-dvh {
+  height: calc(100dvh - var(--demo-banner-h, 34px));
+}
+html.demo-banner-open .min-h-dvh {
+  min-height: calc(100dvh - var(--demo-banner-h, 34px));
+}
