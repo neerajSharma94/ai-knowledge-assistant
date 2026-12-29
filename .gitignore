@@ -12,9 +12,12 @@ backend/data/
 # Node
 node_modules/
 web/dist/
+web/dist-demo/
 web/coverage/
 web/test-results/
 web/playwright-report/
+web/playwright-report-demo/
+web/test-results-demo/
 web/blob-report/
 *.tsbuildinfo
 

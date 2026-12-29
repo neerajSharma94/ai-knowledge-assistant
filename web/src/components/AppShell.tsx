@@ -11,6 +11,7 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  RotateCcw,
   Share2,
   Sun,
   Trash2,
@@ -282,6 +283,11 @@ function UserMenu() {
         <MenuItem icon={theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />} onClick={toggleTheme}>
           {theme === "dark" ? "Light mode" : "Dark mode"}
         </MenuItem>
+        {import.meta.env.VITE_DEMO === "1" && (
+          <MenuItem icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => window.dispatchEvent(new Event("footnote:demo-reset"))}>
+            Reset demo data
+          </MenuItem>
+        )}
         <MenuItem icon={<LogOut className="h-3.5 w-3.5" />} onClick={() => void logout()}>
           Log out
         </MenuItem>

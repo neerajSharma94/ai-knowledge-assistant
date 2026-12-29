@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Demo-only code and fixtures (VITE_DEMO build) bring their own CSS; keep them out of the class scan. */
+@source not "./demo";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/source-serif-4";
 

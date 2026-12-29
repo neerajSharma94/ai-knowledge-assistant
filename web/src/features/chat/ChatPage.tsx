@@ -20,6 +20,10 @@ import { AssistantMessage, UserBubble } from "./MessageView";
 import { SourceDrawer } from "./SourceDrawer";
 import { useChatStream } from "./useChatStream";
 
+const DEMO = import.meta.env.VITE_DEMO === "1";
+const DEMO_CHIP =
+  "group flex h-full w-full cursor-pointer items-start gap-2.5 rounded-xl border border-zinc-200 bg-white p-3 text-left text-sm text-zinc-700 shadow-xs transition hover:-translate-y-px hover:border-brand-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-brand-700";
+
 
 export function ShareDialog({
   open,
@@ -35,7 +39,7 @@ export function ShareDialog({
   const { workspace } = useWorkspace();
   const m = useWorkspaceMutations(workspace.id);
   const toast = useToast();
-  const [url, setUrl] = useState<string | null>(shareToken ? `${window.location.origin}/share/${shareToken}` : null);
+  const [url, setUrl] = useState<string | null>(shareToken ? `${window.location.origin}${import.meta.env.BASE_URL}share/${shareToken}` : null);
 
   return (
     <Dialog
@@ -72,7 +76,7 @@ export function ShareDialog({
             loading={m.share.isPending}
             onClick={async () => {
               const res = await m.share.mutateAsync(conversationId);
-              setUrl(`${window.location.origin}/share/${res.share_token}`);
+              setUrl(`${window.location.origin}${import.meta.env.BASE_URL}share/${res.share_token}`);
             }}
           >
             <Link2 className="h-4 w-4" /> Create read-only link
@@ -205,7 +209,13 @@ export function ChatPage() {
         className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto scrollbar-thin"
       >
         {showEmpty ? (
-          <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-5 py-12">
+          <div
+            className={
+              DEMO
+                ? "mx-auto flex min-h-full max-w-4xl flex-col justify-center px-5 py-8"
+                : "mx-auto flex min-h-full max-w-2xl flex-col justify-center px-5 py-12"
+            }
+          >
             <div className="mb-8 text-center">
               <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-500/25">
                 <MessageSquareQuote className="h-7 w-7" />
@@ -218,18 +228,32 @@ export function ChatPage() {
                 a citation for every claim.
               </p>
             </div>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {EXAMPLE_QUESTIONS.map((q) => (
-                <button
-                  key={q}
-                  onClick={() => quickSend(q)}
-                  disabled={running}
-                  className="group flex cursor-pointer items-start gap-2.5 rounded-xl border border-zinc-200 bg-white p-3.5 text-left text-sm text-zinc-700 shadow-xs transition hover:-translate-y-px hover:border-brand-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-brand-700"
-                >
-                  <BookOpenText className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
-                  {q}
-                </button>
-              ))}
+            <div className={DEMO ? "grid gap-2 sm:grid-cols-3" : "grid gap-2 sm:grid-cols-2"}>
+              {EXAMPLE_QUESTIONS.map((q, i) => {
+                const chip = (
+                  <button
+                    key={q}
+                    onClick={() => quickSend(q)}
+                    disabled={running}
+                    className={
+                      DEMO
+                        ? DEMO_CHIP
+                        : "group flex cursor-pointer items-start gap-2.5 rounded-xl border border-zinc-200 bg-white p-3.5 text-left text-sm text-zinc-700 shadow-xs transition hover:-translate-y-px hover:border-brand-300 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-brand-700"
+                    }
+                  >
+                    <BookOpenText className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+                    {q}
+                  </button>
+                );
+                // The demo has a longer list; phones show the first four.
+                return DEMO && i >= 4 ? (
+                  <div key={q} className="hidden sm:block">
+                    {chip}
+                  </div>
+                ) : (
+                  chip
+                );
+              })}
             </div>
             {docCount === 0 && documents.isSuccess && (
               <p className="mt-6 text-center text-sm text-zinc-500">

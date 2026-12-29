@@ -18,10 +18,17 @@ const queryClient = new QueryClient({
   },
 });
 
+// The GitHub Pages demo (VITE_DEMO=1) swaps the API for an in-browser one before rendering.
+// In the production build this condition is a compile-time `false`, so none of it is bundled.
+if (import.meta.env.VITE_DEMO === "1") {
+  const { installDemo } = await import("./demo/install");
+  installDemo();
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <ToastProvider>
           <AuthProvider>
             <App />
