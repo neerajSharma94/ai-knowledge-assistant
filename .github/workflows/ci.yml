@@ -95,7 +95,7 @@ jobs:
       REDIS_URL: redis://localhost:6383/0
       LLM_MODE: mock
       EMBEDDING_CACHE_DIR: ${{ github.workspace }}/backend/.models-cache
-      UPLOAD_DIR: ${{ runner.temp }}/uploads
+      UPLOAD_DIR: /tmp/footnote-uploads
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
