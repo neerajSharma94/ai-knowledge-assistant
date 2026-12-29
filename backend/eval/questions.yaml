@@ -1,0 +1,173 @@
+# Labeled evaluation set over the seeded Kestrel Works corpus (backend/seed/corpus).
+#
+# Each answerable question lists the document that answers it and one or more evidence phrases.
+# A retrieved passage is *relevant* when it comes from that document and contains every
+# evidence phrase (case-insensitive). Multi-part questions list one target per part.
+# Unanswerable questions have no target: the right behavior is to say it isn't in the documents.
+
+questions:
+  # --- People & Policies -------------------------------------------------------------------
+  - id: pto-new
+    question: How many vacation days do new employees get?
+    targets: [{doc: employee-handbook.md, evidence: ["22 days"]}]
+  - id: pto-senior
+    question: When does the vacation allowance go up, and to how many days?
+    targets: [{doc: employee-handbook.md, evidence: ["26 days"]}]
+  - id: pto-carryover
+    question: Can I carry unused vacation into next year?
+    targets: [{doc: employee-handbook.md, evidence: ["carry over up to 5"]}]
+  - id: winter-break
+    question: Is the office closed between Christmas and New Year?
+    targets: [{doc: employee-handbook.md, evidence: ["Winter Break"]}]
+  - id: parental-primary
+    question: How long is paid parental leave for the primary caregiver?
+    targets: [{doc: employee-handbook.md, evidence: ["18 weeks"]}]
+  - id: parental-return
+    question: Can returning parents work part time after leave?
+    targets: [{doc: employee-handbook.md, evidence: ["80% schedule"]}]
+  - id: sabbatical
+    question: Who is eligible for a sabbatical and how long is it?
+    targets: [{doc: employee-handbook.md, evidence: ["four-week paid sabbatical"]}]
+  - id: work-abroad
+    question: Can I work from another country for a couple of months?
+    targets: [{doc: employee-handbook.md, evidence: ["more than 30 days"]}]
+  - id: home-office
+    question: What is the home office stipend?
+    targets: [{doc: employee-handbook.md, evidence: ["1,200 USD"]}]
+  - id: coworking
+    question: Does the company pay for a coworking space?
+    targets: [{doc: employee-handbook.md, evidence: ["250 USD per month"]}]
+  - id: learning-budget
+    question: How much is the annual learning budget?
+    targets: [{doc: employee-handbook.md, evidence: ["1,500 USD"]}]
+  - id: hotel-london
+    question: What is the nightly hotel limit in London?
+    targets: [{doc: travel-and-expense-policy.docx, evidence: ["320 USD"]}]
+  - id: business-class
+    question: When am I allowed to fly business class?
+    targets: [{doc: travel-and-expense-policy.docx, evidence: ["longer than 10 hours"]}]
+  - id: per-diem
+    question: What is the meal per diem when traveling?
+    targets: [{doc: travel-and-expense-policy.docx, evidence: ["75 USD per day"]}]
+  - id: expense-deadline
+    question: How long do I have to submit an expense claim?
+    targets: [{doc: travel-and-expense-policy.docx, evidence: ["within 30 days"]}]
+  - id: receipts
+    question: Above what amount do I need a receipt?
+    targets: [{doc: travel-and-expense-policy.docx, evidence: ["above 25 USD"]}]
+  - id: first-pr
+    question: When should a new engineer merge their first pull request?
+    targets: [{doc: engineering-onboarding.docx, evidence: ["end of week one"]}]
+  - id: rollout
+    question: What are the stages of a progressive rollout?
+    targets: [{doc: engineering-onboarding.docx, evidence: ["1% of traffic"]}]
+
+  # --- Engineering -------------------------------------------------------------------------
+  - id: oncall-ack
+    question: How quickly must the primary on-call acknowledge a page?
+    targets: [{doc: oncall-and-incident-response.md, evidence: ["within 5 minutes"]}]
+  - id: oncall-stipend
+    question: How much is the on-call stipend?
+    targets: [{doc: oncall-and-incident-response.md, evidence: ["300 USD per week"]}]
+  - id: sev1-definition
+    question: What counts as a SEV1 incident?
+    targets: [{doc: oncall-and-incident-response.md, evidence: ["below 95%"]}]
+  - id: status-page
+    question: How often must the status page be updated during a SEV1?
+    targets: [{doc: oncall-and-incident-response.md, evidence: ["every 30 minutes"]}]
+  - id: postmortem
+    question: When is the postmortem draft due?
+    targets: [{doc: oncall-and-incident-response.md, evidence: ["5 business days"]}]
+  - id: screen-lock
+    question: After how long must laptop screens lock automatically?
+    targets: [{doc: information-security-policy.pdf, evidence: ["5 minutes of inactivity"]}]
+  - id: password-length
+    question: What is the minimum password length?
+    targets: [{doc: information-security-policy.pdf, evidence: ["14 characters"]}]
+  - id: prod-access
+    question: How long does just-in-time production access last?
+    targets: [{doc: information-security-policy.pdf, evidence: ["expire after 8 hours"]}]
+  - id: critical-vulns
+    question: How fast must critical vulnerabilities be fixed?
+    targets: [{doc: information-security-policy.pdf, evidence: ["within 7 days"]}]
+  - id: ai-tools
+    question: Can I paste customer payloads into an AI assistant?
+    targets: [{doc: information-security-policy.pdf, evidence: ["AI assistants"]}]
+
+  # --- Product -----------------------------------------------------------------------------
+  - id: rotate-key
+    question: How do I rotate an API key without downtime?
+    targets: [{doc: relay-api-guide.html, evidence: ["grace period of 24 hours"]}]
+  - id: rate-limit-starter
+    question: What is the API rate limit on the Starter plan?
+    targets: [{doc: relay-api-guide.html, evidence: ["600 requests per minute"]}]
+  - id: http-429
+    question: What happens when I exceed the rate limit?
+    targets: [{doc: relay-api-guide.html, evidence: ["Retry-After"]}]
+  - id: webhook-retries
+    question: How many times are failed webhook deliveries retried?
+    targets: [{doc: relay-api-guide.html, evidence: ["up to 12 times"]}]
+  - id: idempotency
+    question: How long are idempotency keys stored?
+    targets: [{doc: relay-api-guide.html, evidence: ["72 hours"]}]
+  - id: signature-age
+    question: How old can a webhook signature timestamp be before I reject it?
+    targets: [{doc: relay-api-guide.html, evidence: ["more than 5 minutes old"]}]
+  - id: retention-growth
+    question: How long is event data retained on the Growth plan?
+    targets: [{doc: data-retention-and-privacy.txt, evidence: ["90 days on the Growth plan"]}]
+  - id: breach-notice
+    question: How quickly are customers notified of a data breach?
+    targets: [{doc: data-retention-and-privacy.txt, evidence: ["within 48 hours"]}]
+  - id: subprocessors
+    question: How much notice do customers get before a new subprocessor?
+    targets: [{doc: data-retention-and-privacy.txt, evidence: ["at least 30 days"]}]
+  - id: growth-price
+    question: How much does the Growth plan cost?
+    targets: [{doc: plans-and-pricing.md, evidence: ["399 USD per month"]}]
+  - id: sla-credits
+    question: What service credits do Scale customers get if uptime drops below 99.9%?
+    targets: [{doc: plans-and-pricing.md, evidence: ["25% below"]}]
+  - id: ap-south
+    question: When was the ap-south region added?
+    targets: [{doc: release-notes-2026.md, evidence: ["ap-south region"]}]
+  - id: api-v1
+    question: When does API version 1 stop working?
+    targets: [{doc: release-notes-2026.md, evidence: ["March 31, 2027"]}]
+
+  # --- Multi-part (need two passages) ------------------------------------------------------
+  - id: multi-leave
+    question: Compare the parental leave policy and the sabbatical policy
+    targets:
+      - {doc: employee-handbook.md, evidence: ["18 weeks"]}
+      - {doc: employee-handbook.md, evidence: ["four-week paid sabbatical"]}
+  - id: multi-retention-limit
+    question: What is the data retention on the Scale plan and what is its API rate limit?
+    targets:
+      - {doc: data-retention-and-privacy.txt, evidence: ["400 days on the Scale plan"]}
+      - {doc: relay-api-guide.html, evidence: ["10,000 requests per minute"]}
+  - id: multi-breach
+    question: What should I do if I lose my laptop, and how fast must incidents be acknowledged by on-call?
+    targets:
+      - {doc: information-security-policy.pdf, evidence: ["within 1 hour"]}
+      - {doc: oncall-and-incident-response.md, evidence: ["within 5 minutes"]}
+
+  # --- Unanswerable (not in the corpus) ----------------------------------------------------
+  - id: none-stock
+    question: What is the employee stock option vesting schedule?
+    unanswerable: true
+  - id: none-ceo
+    question: Who is the CEO of Kestrel Works?
+    unanswerable: true
+  - id: none-graphql
+    question: Does Relay offer a GraphQL API?
+    unanswerable: true
+  - id: none-weather
+    question: What will the weather be like in Lisbon next week?
+    unanswerable: true
+  - id: none-pets
+    question: Can I bring my dog to the office?
+    unanswerable: true
+  - id: none-kafka
+    question: How do I configure the Kafka connector?
+    unanswerable: true

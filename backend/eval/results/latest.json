@@ -1,0 +1,627 @@
+{
+  "meta": {
+    "date": "2026-12-29",
+    "questions": 50,
+    "answerable": 44,
+    "multi": 3,
+    "unanswerable": 6,
+    "documents": 9,
+    "chunks": 76,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "answer_model": "mock-llm (demo mode)",
+    "gate": {
+      "min_rerank_score": -4.0,
+      "min_vector_similarity": 0.55
+    }
+  },
+  "retrieval": [
+    {
+      "mode": "Full-text only (Postgres FTS)",
+      "recall@1": 0.7804878048780488,
+      "recall@3": 0.8780487804878049,
+      "recall@5": 0.9024390243902439,
+      "recall@10": 0.975609756097561,
+      "mrr@10": 0.8411246612466126,
+      "multi_coverage@5": 0.8333333333333334,
+      "p50_ms": 4
+    },
+    {
+      "mode": "Vector only (pgvector, bge-small)",
+      "recall@1": 0.8536585365853658,
+      "recall@3": 0.9512195121951219,
+      "recall@5": 0.975609756097561,
+      "recall@10": 0.975609756097561,
+      "mrr@10": 0.8991869918699187,
+      "multi_coverage@5": 0.8333333333333334,
+      "p50_ms": 12
+    },
+    {
+      "mode": "Hybrid (RRF)",
+      "recall@1": 0.8292682926829268,
+      "recall@3": 0.926829268292683,
+      "recall@5": 0.975609756097561,
+      "recall@10": 0.975609756097561,
+      "mrr@10": 0.8849593495934959,
+      "multi_coverage@5": 1.0,
+      "p50_ms": 16
+    },
+    {
+      "mode": "Hybrid (RRF) + cross-encoder rerank",
+      "recall@1": 0.9512195121951219,
+      "recall@3": 1.0,
+      "recall@5": 1.0,
+      "recall@10": 1.0,
+      "mrr@10": 0.975609756097561,
+      "multi_coverage@5": 1.0,
+      "p50_ms": 194
+    }
+  ],
+  "answers": {
+    "answered_with_relevant_citation": 0.9318181818181818,
+    "answerable_answered": 0.9772727272727273,
+    "unanswerable_declined": 0.6666666666666666,
+    "gate_refused_unanswerable": 0.6666666666666666,
+    "gate_false_refusals": 0.022727272727272728,
+    "citation_exact_quote_rate": 1.0,
+    "multi_part_all_parts_cited": 0.6666666666666666,
+    "avg_citations_per_answer": 1.7954545454545454,
+    "tool_calls": 6,
+    "cost_usd": "0.0"
+  },
+  "faithfulness": null,
+  "gate_scores": {
+    "pto-new": {
+      "rerank": 7.379594802856445,
+      "sim": 0.8206333762596068
+    },
+    "pto-senior": {
+      "rerank": 4.209036827087402,
+      "sim": 0.7373855113983154
+    },
+    "pto-carryover": {
+      "rerank": 6.37113094329834,
+      "sim": 0.6911594043780133
+    },
+    "winter-break": {
+      "rerank": -10.588993072509766,
+      "sim": 0.668519655973892
+    },
+    "parental-primary": {
+      "rerank": 7.907899856567383,
+      "sim": 0.8080624823607508
+    },
+    "parental-return": {
+      "rerank": 2.621303081512451,
+      "sim": 0.7432857751846367
+    },
+    "sabbatical": {
+      "rerank": 6.048293113708496,
+      "sim": 0.83610765073117
+    },
+    "work-abroad": {
+      "rerank": 3.322256326675415,
+      "sim": 0.7272388176464343
+    },
+    "home-office": {
+      "rerank": 5.026185035705566,
+      "sim": 0.8112402445817154
+    },
+    "coworking": {
+      "rerank": 2.847975969314575,
+      "sim": 0.6719434661831549
+    },
+    "learning-budget": {
+      "rerank": 4.569289207458496,
+      "sim": 0.7695523637800014
+    },
+    "hotel-london": {
+      "rerank": 5.944662570953369,
+      "sim": 0.7645513274998278
+    },
+    "business-class": {
+      "rerank": 1.332990288734436,
+      "sim": 0.7590576636510394
+    },
+    "per-diem": {
+      "rerank": 8.20872974395752,
+      "sim": 0.9048628920480142
+    },
+    "expense-deadline": {
+      "rerank": 7.435389518737793,
+      "sim": 0.8225521445274412
+    },
+    "receipts": {
+      "rerank": -1.2659391164779663,
+      "sim": 0.6557836913740178
+    },
+    "first-pr": {
+      "rerank": 6.421300411224365,
+      "sim": 0.7702054381370544
+    },
+    "rollout": {
+      "rerank": -0.806941032409668,
+      "sim": 0.7294570803642273
+    },
+    "oncall-ack": {
+      "rerank": 8.608712196350098,
+      "sim": 0.7934032082557678
+    },
+    "oncall-stipend": {
+      "rerank": 4.992510795593262,
+      "sim": 0.7334154745065412
+    },
+    "sev1-definition": {
+      "rerank": 2.678679943084717,
+      "sim": 0.7895379662513733
+    },
+    "status-page": {
+      "rerank": 7.384528636932373,
+      "sim": 0.803971815345993
+    },
+    "postmortem": {
+      "rerank": 6.88193941116333,
+      "sim": 0.7818671128908317
+    },
+    "screen-lock": {
+      "rerank": 9.053317070007324,
+      "sim": 0.7871134046580405
+    },
+    "password-length": {
+      "rerank": 0.5607239007949829,
+      "sim": 0.7641178141797271
+    },
+    "prod-access": {
+      "rerank": 8.067708015441895,
+      "sim": 0.7569471146495883
+    },
+    "critical-vulns": {
+      "rerank": 9.19593334197998,
+      "sim": 0.8171844020948773
+    },
+    "ai-tools": {
+      "rerank": 4.682627201080322,
+      "sim": 0.5987499117106158
+    },
+    "rotate-key": {
+      "rerank": 8.73617935180664,
+      "sim": 0.8018001793205667
+    },
+    "rate-limit-starter": {
+      "rerank": 8.0683012008667,
+      "sim": 0.8289797800171259
+    },
+    "http-429": {
+      "rerank": 4.235946178436279,
+      "sim": 0.7012702226638844
+    },
+    "webhook-retries": {
+      "rerank": 9.055158615112305,
+      "sim": 0.8395993172525346
+    },
+    "idempotency": {
+      "rerank": 8.888527870178223,
+      "sim": 0.7926032543182373
+    },
+    "signature-age": {
+      "rerank": 3.933206081390381,
+      "sim": 0.7784843312790605
+    },
+    "retention-growth": {
+      "rerank": 8.432539939880371,
+      "sim": 0.8440929902819694
+    },
+    "breach-notice": {
+      "rerank": 6.268260478973389,
+      "sim": 0.8281351327896177
+    },
+    "subprocessors": {
+      "rerank": 6.210709571838379,
+      "sim": 0.7721054323880276
+    },
+    "growth-price": {
+      "rerank": 8.540802955627441,
+      "sim": 0.8142814968321161
+    },
+    "sla-credits": {
+      "rerank": 7.907814025878906,
+      "sim": 0.7639176845550537
+    },
+    "ap-south": {
+      "rerank": 7.857260704040527,
+      "sim": 0.7544684342247925
+    },
+    "api-v1": {
+      "rerank": 6.944686412811279,
+      "sim": 0.6706926826261895
+    },
+    "multi-leave": {
+      "rerank": -3.731219530105591,
+      "sim": 0.7295867849381483
+    },
+    "multi-retention-limit": {
+      "rerank": 3.2903971672058105,
+      "sim": 0.8208678960800171
+    },
+    "multi-breach": {
+      "rerank": 2.7836239337921143,
+      "sim": 0.7384000108718938
+    },
+    "none-stock": {
+      "rerank": -10.677511215209961,
+      "sim": 0.6502761036322179
+    },
+    "none-ceo": {
+      "rerank": 1.4190845489501953,
+      "sim": 0.6715244250581023
+    },
+    "none-graphql": {
+      "rerank": 0.6418871283531189,
+      "sim": 0.7268927530582413
+    },
+    "none-weather": {
+      "rerank": -11.130877494812012,
+      "sim": 0.49615228176116943
+    },
+    "none-pets": {
+      "rerank": -11.231740951538086,
+      "sim": 0.5443760481104889
+    },
+    "none-kafka": {
+      "rerank": -10.816197395324707,
+      "sim": 0.5542121098700797
+    }
+  },
+  "per_question": [
+    {
+      "id": "pto-new",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "pto-senior",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "pto-carryover",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "winter-break",
+      "status": "refused",
+      "model": "grounding-gate",
+      "citations": 0,
+      "tool_steps": 0
+    },
+    {
+      "id": "parental-primary",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "parental-return",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "sabbatical",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "work-abroad",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "home-office",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "coworking",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "learning-budget",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "hotel-london",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "business-class",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "per-diem",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "expense-deadline",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "receipts",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "first-pr",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "rollout",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "oncall-ack",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "oncall-stipend",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "sev1-definition",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "status-page",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "postmortem",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "screen-lock",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "password-length",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 0,
+      "tool_steps": 0
+    },
+    {
+      "id": "prod-access",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "critical-vulns",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "ai-tools",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "rotate-key",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "rate-limit-starter",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 3,
+      "tool_steps": 0
+    },
+    {
+      "id": "http-429",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "webhook-retries",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "idempotency",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 3,
+      "tool_steps": 0
+    },
+    {
+      "id": "signature-age",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "retention-growth",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 3,
+      "tool_steps": 0
+    },
+    {
+      "id": "breach-notice",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 3,
+      "tool_steps": 0
+    },
+    {
+      "id": "subprocessors",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "growth-price",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "sla-credits",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 0
+    },
+    {
+      "id": "ap-south",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 3,
+      "tool_steps": 0
+    },
+    {
+      "id": "api-v1",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "multi-leave",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 1,
+      "tool_steps": 2
+    },
+    {
+      "id": "multi-retention-limit",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 4,
+      "tool_steps": 2
+    },
+    {
+      "id": "multi-breach",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 2
+    },
+    {
+      "id": "none-stock",
+      "status": "refused",
+      "model": "grounding-gate",
+      "citations": 0,
+      "tool_steps": 0
+    },
+    {
+      "id": "none-ceo",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 3,
+      "tool_steps": 0
+    },
+    {
+      "id": "none-graphql",
+      "status": "complete",
+      "model": "mock-llm",
+      "citations": 2,
+      "tool_steps": 0
+    },
+    {
+      "id": "none-weather",
+      "status": "refused",
+      "model": "grounding-gate",
+      "citations": 0,
+      "tool_steps": 0
+    },
+    {
+      "id": "none-pets",
+      "status": "refused",
+      "model": "grounding-gate",
+      "citations": 0,
+      "tool_steps": 0
+    },
+    {
+      "id": "none-kafka",
+      "status": "refused",
+      "model": "grounding-gate",
+      "citations": 0,
+      "tool_steps": 0
+    }
+  ]
+}
