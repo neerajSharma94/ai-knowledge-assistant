@@ -38,8 +38,14 @@ jobs:
           if grep -rEn "sk-ant|ghp_[A-Za-z0-9]{20}|github_pat_|AKIA[0-9A-Z]{16}|xox[abpr]-|PRIVATE KEY|JWT_SECRET" dist-demo; then
             echo "::error::Possible secret in the demo bundle"; exit 1
           fi
-      # GitHub Pages serves 404.html for unknown paths, which lets the SPA handle deep links.
-      - run: cp dist-demo/index.html dist-demo/404.html
+      # GitHub Pages serves 404.html for unknown paths, which lets the SPA handle deep links
+      # (e.g. /chat/<id>). The fixed routes also get <route>.html, which Pages serves for the
+      # extensionless URL with a 200, so reloading them doesn't log a 404 in the console.
+      - run: |
+          cp dist-demo/index.html dist-demo/404.html
+          for route in chat documents members usage login register; do
+            cp dist-demo/index.html "dist-demo/$route.html"
+          done
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
