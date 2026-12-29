@@ -18,11 +18,11 @@
   "retrieval": [
     {
       "mode": "Full-text only (Postgres FTS)",
-      "recall@1": 0.7804878048780488,
+      "recall@1": 0.8048780487804879,
       "recall@3": 0.8780487804878049,
       "recall@5": 0.9024390243902439,
       "recall@10": 0.975609756097561,
-      "mrr@10": 0.8411246612466126,
+      "mrr@10": 0.8492547425474254,
       "multi_coverage@5": 0.8333333333333334,
       "p50_ms": 4
     },
@@ -34,7 +34,7 @@
       "recall@10": 0.975609756097561,
       "mrr@10": 0.8991869918699187,
       "multi_coverage@5": 0.8333333333333334,
-      "p50_ms": 12
+      "p50_ms": 11
     },
     {
       "mode": "Hybrid (RRF)",
@@ -44,7 +44,7 @@
       "recall@10": 0.975609756097561,
       "mrr@10": 0.8849593495934959,
       "multi_coverage@5": 1.0,
-      "p50_ms": 16
+      "p50_ms": 15
     },
     {
       "mode": "Hybrid (RRF) + cross-encoder rerank",
@@ -54,7 +54,7 @@
       "recall@10": 1.0,
       "mrr@10": 0.975609756097561,
       "multi_coverage@5": 1.0,
-      "p50_ms": 194
+      "p50_ms": 186
     }
   ],
   "answers": {
@@ -64,9 +64,9 @@
     "gate_refused_unanswerable": 0.6666666666666666,
     "gate_false_refusals": 0.022727272727272728,
     "citation_exact_quote_rate": 1.0,
-    "multi_part_all_parts_cited": 0.6666666666666666,
-    "avg_citations_per_answer": 1.7954545454545454,
-    "tool_calls": 6,
+    "multi_part_all_parts_cited": 1.0,
+    "avg_citations_per_answer": 1.8409090909090908,
+    "tool_calls": 10,
     "cost_usd": "0.0"
   },
   "faithfulness": null,
@@ -284,8 +284,8 @@
       "id": "pto-senior",
       "status": "complete",
       "model": "mock-llm",
-      "citations": 2,
-      "tool_steps": 0
+      "citations": 3,
+      "tool_steps": 2
     },
     {
       "id": "pto-carryover",
@@ -320,7 +320,7 @@
       "status": "complete",
       "model": "mock-llm",
       "citations": 1,
-      "tool_steps": 0
+      "tool_steps": 2
     },
     {
       "id": "work-abroad",
@@ -564,7 +564,7 @@
       "id": "multi-leave",
       "status": "complete",
       "model": "mock-llm",
-      "citations": 1,
+      "citations": 2,
       "tool_steps": 2
     },
     {

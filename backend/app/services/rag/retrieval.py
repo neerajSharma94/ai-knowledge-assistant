@@ -158,7 +158,12 @@ async def _fts_search(
         .join(Document, Document.id == Chunk.document_id)
         .where(Chunk.tsv.op("@@")(tsquery))
     )
-    stmt = _apply_filters(stmt, workspace_id, filters).order_by(rank.desc()).limit(limit)
+    # Deterministic tie-break so equal ranks don't reorder between runs.
+    stmt = (
+        _apply_filters(stmt, workspace_id, filters)
+        .order_by(rank.desc(), Document.title, Chunk.ord)
+        .limit(limit)
+    )
     rows = (await session.execute(stmt)).all()
     return [(row[0], float(row[1])) for row in rows]
 

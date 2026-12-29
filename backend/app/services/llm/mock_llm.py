@@ -34,9 +34,10 @@ _STOP = frozenset(
     i we you our your my me us they them their there here about into than then so if not
     no yes any all some much many get got have has had may might must shall also just more
     most per vs versus compare difference between tell please explain describe say says
-    said know need want like documents document
+    said know need want like documents document policy policies
     """.split()
 )
+_NUMBERING = re.compile(r"^(?:\d+(?:\.\d+)*\.?|[A-Z]\.)\s+")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])|\n+")
 _LIST_INTENT = re.compile(r"\b(what|which|list|show)\b.*\b(documents|docs|files|sources)\b", re.I)
 _MULTI_SPLIT = re.compile(r"\s+(?:and also|and|versus|vs\.?|compared to|compared with)\s+", re.I)
@@ -135,7 +136,10 @@ def split_question(question: str) -> list[str]:
     if lowered.startswith(("compare ", "what is the difference between ")):
         question = re.sub(r"^(compare|what is the difference between)\s+", "", question, flags=re.I)
     parts = [p.strip(" ?.") for p in _MULTI_SPLIT.split(question) if p.strip(" ?.")]
-    if len(parts) < 2 or any(len(_terms(p)) < 2 for p in parts[:2]):
+    if len(parts) < 2:
+        return []
+    sizes = [len(_terms(p)) for p in parts[:2]]
+    if min(sizes) < 1 or sum(sizes) < 3:
         return []
     return parts[:2]
 
@@ -322,6 +326,7 @@ class MockLLM:
         out: list[str] = []
         for heading in headings:
             leaf = heading.split(" > ")[-1].split(" › ")[-1].strip()
+            leaf = _NUMBERING.sub("", leaf)
             if not leaf or set(_terms(leaf)) <= asked:
                 continue
             suggestion = f"What do the docs say about {leaf[:60].lower()}?"
