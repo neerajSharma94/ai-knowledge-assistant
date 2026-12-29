@@ -1,0 +1,76 @@
+[project]
+name = "footnote-api"
+version = "0.1.0"
+description = "Footnote: grounded answers over your team's documents"
+requires-python = ">=3.13"
+dependencies = [
+  "anthropic>=2.25",
+  "fastapi>=0.170",
+  "uvicorn[standard]>=0.38",
+  "sqlalchemy[asyncio]>=2.1",
+  "alembic>=1.20",
+  "asyncpg>=0.32",
+  "pgvector>=0.5",
+  "arq>=0.28",
+  "redis>=5",
+  "fastembed>=0.10",
+  "pypdf>=7",
+  "python-docx>=1.2",
+  "selectolax>=1.0",
+  "markdown-it-py>=4",
+  "pydantic>=2.12",
+  "pydantic-settings>=2.16",
+  "email-validator>=2.2",
+  "pyjwt>=2.15",
+  "pwdlib[argon2]>=0.4",
+  "httpx>=0.29",
+  "sse-starlette>=5",
+  "python-multipart>=0.0.37",
+  "structlog>=25",
+]
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17",
+  "mypy>=2.5",
+  "pytest>=9",
+  "pytest-asyncio>=1.5",
+  "pytest-cov>=7",
+  "asgi-lifespan>=2.1",
+  "reportlab>=4.4",
+  "pyyaml>=6",
+  "types-pyyaml",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "ASYNC", "RUF", "N", "S", "PT", "C4", "RET"]
+ignore = ["S101", "B008", "RUF012", "S311", "N818", "SIM905", "RUF001"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "PT018", "E501", "E731", "N814"]
+"eval/**" = ["T201"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["alembic/versions"]
+
+[[tool.mypy.overrides]]
+module = ["fastembed.*", "arq.*", "pgvector.*", "docx.*", "selectolax.*", "reportlab.*", "asyncpg.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+markers = ["integration: requires Postgres (pgvector)"]
