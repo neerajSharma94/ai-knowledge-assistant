@@ -10,13 +10,13 @@ import asyncio
 import re
 import time
 import uuid
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
 import structlog
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -206,7 +206,37 @@ async def _find_document(
     return (await session.scalars(stmt)).first()
 
 
-async def run_answer(req: AnswerRequest) -> AsyncIterator[dict[str, Any]]:
+# Finalisation tasks that must outlive a cancelled stream (client disconnects). Holding a
+# reference keeps them from being garbage-collected before they finish.
+_finalizers: set[asyncio.Task[None]] = set()
+
+
+async def _finalize(session: AsyncSession, assistant: Message, values: dict[str, Any]) -> None:
+    """Persist the final assistant row, then close the session the stream was using.
+
+    Runs as its own task so that a client disconnect (which cancels the streaming generator)
+    cannot interrupt the commit halfway or close the session underneath it.
+    """
+    try:
+        for key, value in values.items():
+            setattr(assistant, key, value)
+        try:
+            await session.commit()
+        except Exception:
+            log.exception("answer.persist_failed")
+            await session.rollback()
+            # Last resort: write the terminal state through a fresh session so the message is
+            # never left as ``streaming``.
+            async with get_sessionmaker()() as fresh:
+                await fresh.execute(
+                    update(Message).where(Message.id == assistant.id).values(**values)
+                )
+                await fresh.commit()
+    finally:
+        await session.close()
+
+
+async def run_answer(req: AnswerRequest) -> AsyncGenerator[dict[str, Any]]:
     settings = get_settings()
     llm = get_llm()
     started = time.perf_counter()
@@ -214,7 +244,8 @@ async def run_answer(req: AnswerRequest) -> AsyncIterator[dict[str, Any]]:
     model = req.model if req.model in settings.allowed_answer_models else settings.answer_model
     question = req.question.strip()
 
-    async with get_sessionmaker()() as session:
+    session = get_sessionmaker()()
+    try:
         conversation = await session.get(Conversation, req.conversation_id)
         assert conversation is not None
         if req.reply_to_id:
@@ -246,55 +277,62 @@ async def run_answer(req: AnswerRequest) -> AsyncIterator[dict[str, Any]]:
         )
         session.add(assistant)
         await session.commit()
-        filters = RetrievalFilters.from_dict(filters_dict)
+        conversation_title = conversation.title
+    except BaseException:
+        await asyncio.shield(session.close())
+        raise
+    filters = RetrievalFilters.from_dict(filters_dict)
 
+    error: str | None = None
+    try:
         yield sse(
             "message_start",
             {
                 "user_message_id": str(user_msg.id),
                 "assistant_message_id": str(assistant.id),
-                "conversation_title": conversation.title,
+                "conversation_title": conversation_title,
                 "model": model,
                 "is_mock": llm.is_mock,
             },
         )
+        async for event in _answer(
+            session, req, llm, model, question, user_msg.id, assistant, filters, state
+        ):
+            yield event
+    except (asyncio.CancelledError, GeneratorExit):
+        state.status = MessageStatus.error
+        error = "Interrupted: the client disconnected."
+        raise
+    except Exception as exc:
+        log.exception("answer.failed")
+        from app.services.llm.anthropic_llm import describe_error
 
-        try:
-            async for event in _answer(
-                session, req, llm, model, question, user_msg.id, assistant, filters, state
-            ):
-                yield event
-        except asyncio.CancelledError:
-            state.status = MessageStatus.error
-            assistant.error = "Interrupted: the client disconnected."
-            raise
-        except Exception as exc:
-            log.exception("answer.failed")
-            from app.services.llm.anthropic_llm import describe_error
+        state.status = MessageStatus.error
+        error = describe_error(exc)
+        yield sse("error", {"message": error})
+    finally:
+        values: dict[str, Any] = {
+            "content": state.content,
+            "citations": state.citations,
+            "tool_steps": state.tool_steps,
+            "suggestions": state.suggestions,
+            "status": state.status,
+            "model": state.model or model,
+            "input_tokens": state.usage.input_tokens,
+            "output_tokens": state.usage.output_tokens,
+            "cache_read_tokens": state.usage.cache_read_tokens,
+            "cache_write_tokens": state.usage.cache_write_tokens,
+            "cost_usd": state.cost,
+            "latency_ms": int((time.perf_counter() - started) * 1000),
+        }
+        if error is not None:
+            values["error"] = error
+        task = asyncio.ensure_future(_finalize(session, assistant, values))
+        _finalizers.add(task)
+        task.add_done_callback(_finalizers.discard)
+        await asyncio.shield(task)
 
-            state.status = MessageStatus.error
-            assistant.error = describe_error(exc)
-            yield sse("error", {"message": assistant.error})
-        finally:
-            assistant.content = state.content
-            assistant.citations = state.citations
-            assistant.tool_steps = state.tool_steps
-            assistant.suggestions = state.suggestions
-            assistant.status = state.status
-            assistant.model = state.model or model
-            assistant.input_tokens = state.usage.input_tokens
-            assistant.output_tokens = state.usage.output_tokens
-            assistant.cache_read_tokens = state.usage.cache_read_tokens
-            assistant.cache_write_tokens = state.usage.cache_write_tokens
-            assistant.cost_usd = state.cost
-            assistant.latency_ms = int((time.perf_counter() - started) * 1000)
-            try:
-                await asyncio.shield(session.commit())
-            except Exception:
-                log.exception("answer.persist_failed")
-                await session.rollback()
-
-        yield sse("done", {"message": serialize_message(assistant)})
+    yield sse("done", {"message": serialize_message(assistant)})
 
 
 async def _answer(

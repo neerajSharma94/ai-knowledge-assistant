@@ -25,7 +25,5 @@ os.environ.update(
         "MOCK_STREAM_DELAY_MS": "0",
         "UPLOAD_DIR": tempfile.mkdtemp(prefix="footnote-test-"),
         "LOG_LEVEL": "WARNING",
-        # The hash embedder's similarity scale differs from bge; calibrate the gate for it.
-        "MIN_VECTOR_SIMILARITY": "0.12",
     }
 )

@@ -44,7 +44,9 @@ class Settings(BaseSettings):
     retrieval_top_k: int = 8
     rrf_k: int = 60
     # Grounding gate: below these, we answer "not in the documents" without calling the LLM.
-    min_vector_similarity: float = 0.55
+    # The rerank score is used when the cross-encoder runs; otherwise the best cosine similarity.
+    # Unset means a default that suits the embedding backend (dense bge vs. feature hashing).
+    min_vector_similarity: float | None = None
     min_rerank_score: float = -4.0
 
     # LLM
@@ -70,6 +72,12 @@ class Settings(BaseSettings):
     run_ingestion_inline: bool = False  # tests / single-process demos
     allow_private_urls: bool = False
     mock_stream_delay_ms: int = 12
+
+    @property
+    def vector_gate(self) -> float:
+        if self.min_vector_similarity is not None:
+            return self.min_vector_similarity
+        return 0.55 if self.embedding_backend == "fastembed" else 0.12
 
     @property
     def use_mock_llm(self) -> bool:

@@ -308,3 +308,38 @@ async def test_tool_loop_is_bounded_and_keeps_tools_constant(
     assert all(t == seen_tools[0] for t in seen_tools)
     assert len([n for n, _ in events if n == "tool_call"]) == limit
     assert events[-1][0] == "done"
+
+
+async def test_client_disconnect_mid_stream_marks_message_interrupted(
+    client: httpx.AsyncClient, account: Account
+) -> None:
+    import uuid
+
+    from app.services.rag.engine import AnswerRequest, run_answer
+
+    await _seed(client, account)
+    conv = await new_conversation(client, account)
+    stream = run_answer(
+        AnswerRequest(
+            workspace_id=uuid.UUID(account.workspace_id),
+            user_id=uuid.UUID(account.user_id),
+            conversation_id=uuid.UUID(conv),
+            question="How many vacation days do full-time employees get?",
+        )
+    )
+    # Read until the first streamed token, then hang up like a closed browser tab would.
+    async for event in stream:
+        if event["event"] == "text_delta":
+            break
+    await stream.aclose()
+
+    detail = (
+        await client.get(
+            f"/api/workspaces/{account.workspace_id}/conversations/{conv}", headers=account.headers
+        )
+    ).json()
+    answer = detail["messages"][-1]
+    assert answer["role"] == "assistant"
+    assert answer["status"] == "error"
+    assert answer["error"].startswith("Interrupted")
+    assert answer["content"], "the partial answer is kept"

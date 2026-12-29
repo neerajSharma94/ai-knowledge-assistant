@@ -262,7 +262,7 @@ async def retrieve(
     if best_rerank is not None:
         confident = best_rerank >= settings.min_rerank_score
     elif best_similarity is not None:
-        confident = best_similarity >= settings.min_vector_similarity
+        confident = best_similarity >= settings.vector_gate
     else:
         confident = bool(fts_hits)
     timings["total"] = int((time.perf_counter() - t0) * 1000)

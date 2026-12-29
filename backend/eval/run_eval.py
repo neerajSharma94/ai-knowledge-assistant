@@ -441,7 +441,7 @@ async def main() -> None:
                 "answer_model": "mock-llm (demo mode)" if llm.is_mock else settings.answer_model,
                 "gate": {
                     "min_rerank_score": settings.min_rerank_score,
-                    "min_vector_similarity": settings.min_vector_similarity,
+                    "min_vector_similarity": settings.vector_gate,
                 },
             },
             "retrieval": retrieval_rows,
