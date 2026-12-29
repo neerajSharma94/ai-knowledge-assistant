@@ -73,6 +73,32 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  demo:
+    name: Static demo (build under the Pages base path + Playwright smoke)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+      - name: Playwright against vite preview of the demo build
+        run: npm run e2e:demo
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-demo
+          path: |
+            web/playwright-report-demo
+            web/test-results-demo
+          retention-days: 7
+
   e2e:
     name: End-to-end (Playwright, real worker + embeddings, mock LLM)
     runs-on: ubuntu-latest
