@@ -215,7 +215,23 @@ def extract_markdown(data: bytes, fallback_title: str) -> ExtractedDocument:
 
 def extract_text(data: bytes, fallback_title: str) -> ExtractedDocument:
     blocks = _paragraphs_from_lines(_decode(data).splitlines(), markdown=False)
-    return assemble(fallback_title, blocks)
+    first = next((b.text for b in blocks if b.kind == "heading"), None)
+    title = (_title_case(first) if first.isupper() else first) if first else fallback_title
+    if first and blocks[0].kind == "heading":
+        blocks[0].level = 1
+    return assemble(title, blocks)
+
+
+_SMALL_WORDS = frozenset(
+    {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to"}
+)
+
+
+def _title_case(text: str) -> str:
+    words = text.lower().split()
+    return " ".join(
+        w if i and w in _SMALL_WORDS else w[:1].upper() + w[1:] for i, w in enumerate(words)
+    )
 
 
 def _strip_md_inline(text: str) -> str:

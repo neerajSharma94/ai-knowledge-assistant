@@ -85,7 +85,9 @@ class User(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
 
-    memberships: Mapped[list[Membership]] = relationship(back_populates="user")
+    memberships: Mapped[list[Membership]] = relationship(
+        back_populates="user", cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class Workspace(TimestampMixin, Base):
@@ -95,7 +97,9 @@ class Workspace(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(120))
     slug: Mapped[str] = mapped_column(String(140), unique=True)
 
-    memberships: Mapped[list[Membership]] = relationship(back_populates="workspace")
+    memberships: Mapped[list[Membership]] = relationship(
+        back_populates="workspace", cascade="all, delete-orphan", passive_deletes=True
+    )
 
 
 class Membership(TimestampMixin, Base):
@@ -247,7 +251,10 @@ class Conversation(TimestampMixin, Base):
     )
 
     messages: Mapped[list[Message]] = relationship(
-        back_populates="conversation", order_by="Message.created_at", cascade="all, delete-orphan"
+        back_populates="conversation",
+        order_by="Message.created_at",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
 
 
