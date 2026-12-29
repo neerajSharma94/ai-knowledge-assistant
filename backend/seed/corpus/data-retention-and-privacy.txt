@@ -1,0 +1,55 @@
+DATA RETENTION AND PRIVACY POLICY
+
+Kestrel Works processes event data on behalf of Relay customers. This document describes how
+long we keep customer data, how deletion works and how we handle privacy requests. It applies
+to all Relay regions.
+
+ROLES
+
+For event payloads and endpoint data, the customer is the data controller and Kestrel Works is
+the data processor. Our Data Processing Addendum (DPA) is available to all customers and is
+included automatically in the Growth and Scale plans.
+
+RETENTION PERIODS
+
+Event payloads and delivery attempt logs are retained for 30 days on the Starter plan, 90 days
+on the Growth plan and 400 days on the Scale plan. After the retention period, payloads are
+permanently deleted within 7 days.
+
+Dead-lettered events are kept for 14 days regardless of plan.
+
+Aggregated delivery metrics, which contain no payload data, are kept for 25 months.
+
+Audit logs of dashboard and API key activity are retained for 1 year on all plans.
+
+Backups are encrypted and kept for 35 days. Deleted data may persist in backups until they
+expire.
+
+DELETION REQUESTS
+
+Customers can delete individual events or entire endpoints at any time through the API. When a
+workspace is closed, all of its data is deleted within 30 days, except billing records, which we
+keep for 7 years to meet tax obligations.
+
+Requests from end users (data subjects) received by Kestrel Works are forwarded to the relevant
+customer within 5 business days, because the customer controls that data.
+
+SUBPROCESSORS
+
+We maintain a public list of subprocessors. Customers are notified by email at least 30 days
+before a new subprocessor begins processing their data, and may object during that period.
+
+DATA LOCATION
+
+Event data is stored only in the workspace's home region (us-east, eu-central or ap-south).
+Support staff may access workspace metadata from other regions, but access to payloads requires
+customer permission granted through a time-limited support session of up to 72 hours.
+
+SECURITY INCIDENTS
+
+If we become aware of a personal data breach affecting customer data, we notify affected
+customers without undue delay and in any case within 48 hours.
+
+CONTACT
+
+Privacy questions can be sent to the privacy team through the in-app support form.

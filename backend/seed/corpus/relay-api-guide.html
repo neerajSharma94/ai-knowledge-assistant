@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Relay API Guide</title>
+</head>
+<body>
+<header><nav><a href="/">Kestrel Works</a> | <a href="/docs">Docs</a> | <a href="/status">Status</a></nav></header>
+<main>
+<h1>Relay API Guide</h1>
+<p>Relay delivers events from your systems to your customers' HTTPS endpoints with retries,
+signing and observability. This guide covers authentication, API keys, rate limits, errors and
+webhook delivery semantics for the Relay REST API, version 2.</p>
+
+<h2>Authentication</h2>
+<p>All API requests are authenticated with a secret API key sent in the
+<code>Authorization</code> header as a bearer token. Requests without a valid key receive
+HTTP 401. Keys are scoped to a single Relay environment, either <em>test</em> or
+<em>live</em>. Live keys start with the prefix <code>rk_live_</code> and test keys with
+<code>rk_test_</code>.</p>
+
+<h2>API keys</h2>
+<h3>Creating keys</h3>
+<p>Workspace admins can create up to 20 active API keys per environment from the dashboard
+under Settings &rarr; API keys. Each key can be restricted to read-only access or to specific
+endpoints.</p>
+<h3>Rotating an API key</h3>
+<p>To rotate a key without downtime, create a new key, deploy it to your services, and then
+revoke the old key. Alternatively, use the <strong>Roll key</strong> action in the dashboard:
+it issues a replacement key immediately and keeps the old key valid for a grace period of
+24 hours, after which the old key stops working. You can shorten the grace period to as little
+as 1 hour.</p>
+<p>We recommend rotating live keys at least every 90 days. Relay emails workspace admins when a
+key is older than 180 days.</p>
+<h3>Leaked keys</h3>
+<p>If a key is exposed, revoke it immediately from the dashboard. Revocation takes effect within
+60 seconds globally. Relay also scans public code repositories and automatically revokes live
+keys it finds, notifying the workspace admins.</p>
+
+<h2>Rate limits</h2>
+<p>Rate limits are applied per API key. The default limit is 600 requests per minute on the
+Starter plan, 3,000 requests per minute on the Growth plan and 10,000 requests per minute on
+the Scale plan. Bulk endpoints count each item in the batch as one request.</p>
+<p>When you exceed the limit, the API returns HTTP 429 Too Many Requests with a
+<code>Retry-After</code> header containing the number of seconds to wait. Every response
+includes <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and
+<code>X-RateLimit-Reset</code> headers.</p>
+
+<h2>Errors</h2>
+<table>
+  <tr><th>Status</th><th>Meaning</th></tr>
+  <tr><td>400</td><td>The request body failed validation; see the errors array.</td></tr>
+  <tr><td>401</td><td>Missing or invalid API key.</td></tr>
+  <tr><td>403</td><td>The key does not have permission for this endpoint.</td></tr>
+  <tr><td>404</td><td>The resource does not exist in this environment.</td></tr>
+  <tr><td>409</td><td>An event with the same idempotency key was already accepted.</td></tr>
+  <tr><td>429</td><td>Rate limit exceeded; retry after the Retry-After interval.</td></tr>
+  <tr><td>503</td><td>Temporary unavailability; retry with exponential backoff.</td></tr>
+</table>
+
+<h2>Sending events</h2>
+<p>Send an event with <code>POST /v2/events</code>. Include an <code>Idempotency-Key</code>
+header to make retries safe: Relay stores idempotency keys for 72 hours and returns HTTP 409
+for duplicates. Event payloads can be up to 256 KB.</p>
+
+<h2>Webhook delivery</h2>
+<h3>Retries</h3>
+<p>Relay considers a delivery successful when the endpoint returns any 2xx status within 15
+seconds. Failed deliveries are retried up to 12 times with exponential backoff over
+approximately 72 hours. The first retry happens after 30 seconds. After the final attempt the
+event moves to the dead-letter queue, where it is kept for 14 days and can be replayed from the
+dashboard or the API.</p>
+<h3>Automatic endpoint disabling</h3>
+<p>An endpoint that fails every delivery for 5 consecutive days is automatically disabled, and
+workspace admins are notified by email. Re-enable it from the dashboard once it is fixed.</p>
+<h3>Signatures</h3>
+<p>Every delivery includes a <code>Relay-Signature</code> header containing a timestamp and an
+HMAC-SHA256 signature of the payload, computed with your endpoint's signing secret. Reject
+deliveries whose timestamp is more than 5 minutes old to prevent replay attacks.</p>
+<ul>
+  <li>Signing secrets can be rotated per endpoint; both secrets are valid for 24 hours.</li>
+  <li>Deliveries come from a published set of IP ranges per region.</li>
+</ul>
+
+<h2>Regions</h2>
+<p>Relay is available in three regions: us-east, eu-central and ap-south. Data for a workspace
+stays in its home region, which is chosen when the workspace is created and cannot be changed
+later.</p>
+</main>
+<footer>&copy; 2026 Kestrel Works. All rights reserved.</footer>
+</body>
+</html>
